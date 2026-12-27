@@ -1,0 +1,14 @@
+{
+  "name": "滑った日",
+  "short_name": "滑った日",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2787d8",
+  "theme_color": "#2787d8",
+  "icons": [
+    { "src": "yama-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "yama-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

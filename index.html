@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="滑った日">
+<meta name="theme-color" content="#2787d8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13264f" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="yama-180.png">
+<link rel="icon" href="yama-180.png">
+<title>滑った日</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#0f2136;--sub:#52647a;--line:#d9e3ee;--soft:#edf4fb;--s1:#2787d8;--s2:#9ad6f8;--m1:#5a8fd6;--m2:#8bb8ea;--cap:#fff;--kage:rgb(38 84 160/.2);--h1:#dff0fc;--h2:var(--bg);--ki:#2f9c8a;--miki:#8a6148;--kumo:rgb(255 255 255/.8);--ski:#d4371c;--board:#1b45b8;--on:#fff;--warn:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1728;--ink:#eaf1fa;--sub:#9fb2c9;--line:#293a53;--soft:#17253b;--s1:#13264f;--s2:#33588f;--m1:#5376b3;--m2:#41619a;--cap:#eaf3ff;--kage:rgb(10 24 62/.26);--h1:#7d9fd0;--h2:var(--bg);--ki:#1f6f6c;--miki:#5a4238;--kumo:rgb(190 212 245/.22);--ski:#ff8566;--board:#8fb1ff;--on:#0d1728;--warn:#ffb4a9}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:calc(env(safe-area-inset-top) + 16px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--board);outline-offset:2px}
+.num{font-family:"DIN Alternate","Bahnschrift","Hiragino Sans","Yu Gothic UI",sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
+.in{max-width:640px;margin-inline:auto;padding-inline:16px}
+h2{font-size:19px;line-height:1.3;margin:0}
+header{position:relative;background:var(--bg);color:#fff;height:calc(248px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);overflow:hidden}
+header>svg{position:absolute;inset:0;width:100%;height:100%}
+header .in{position:relative;text-shadow:0 2px 10px rgb(16 66 130/.35)}
+header .top{display:flex;justify-content:space-between;align-items:center;padding-top:10px}
+h1{font-size:17px;margin:0}
+select{appearance:none;background:rgb(12 52 110/.5);color:#fff;border:0;border-radius:22px;padding:0 16px;min-height:44px;font-size:16px}
+select option{color:#0f2136;background:#fff}
+#days{font-size:84px;line-height:1;margin:2px 0 0}#days small{font-size:26px;margin-left:4px}
+.three{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:12px 24px;padding-block:18px;border-bottom:1px solid var(--line)}
+.three b{display:block;font-size:30px;line-height:1.1}.three b small{font-size:16px}
+.three span{font-size:14px;color:var(--sub);white-space:nowrap}
+.three div:last-child{text-align:right}
+.ski{color:var(--ski)}.board{color:var(--board)}
+.cal{padding-block:14px 22px}
+.cal .mon{display:flex;justify-content:space-between;align-items:center}
+.cal .mon button{width:48px;font-size:24px}.cal .mon button:disabled{opacity:.25;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.grid i{font-style:normal;font-size:13px;color:var(--sub)}
+.grid button{border-radius:10px;font-size:18px;height:44px}
+.grid button:disabled{color:var(--sub);opacity:.5;cursor:default}
+.grid .t{box-shadow:inset 0 0 0 2px var(--ink)}
+.grid .s,.tag.s{background:var(--ski);color:var(--on)}.grid .b,.tag.b{background:var(--board);color:var(--on)}
+.grid .w{background:linear-gradient(135deg,var(--ski) 50%,var(--board) 50%);color:var(--on)}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-block:4px 6px}
+.seg button{padding:0 14px;border-radius:22px;background:var(--soft);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+article{padding-block:16px;border-top:1px solid var(--line)}
+article.hit{animation:hit 1.6s}@keyframes hit{0%,60%{background:var(--soft)}}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+.ph strong{font-size:18px;overflow-wrap:anywhere}
+.ph .d{color:var(--sub);font-size:15px}
+.tag{display:inline-block;border-radius:6px;padding:1px 9px;font-size:14px;font-weight:600;margin-right:6px}.tag.g{background:var(--soft)}
+.ph button{color:var(--sub);font-size:15px;padding-inline:12px;margin-right:-12px}
+article img{display:block;width:calc(100% + 32px);margin:10px -16px 0;max-height:480px;object-fit:cover;background:var(--soft)}
+article p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+article .yen{font-size:15px;color:var(--sub);margin-top:8px}article .yen b{font-size:20px;color:var(--ink);margin-right:8px}
+.none{padding:28px 0;color:var(--sub)}
+.rows{list-style:none;margin:12px 0 34px;padding:0;display:grid;gap:14px}
+.rows .l{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.rows .l span:first-child{overflow-wrap:anywhere}.rows .l b{font-size:19px;white-space:nowrap}
+.bar{display:flex;height:14px;margin-top:4px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;background:var(--ink)}.bar .s{background:var(--ski)}.bar .b{background:var(--board)}
+.note{color:var(--sub);font-size:14px;margin:-20px 0 34px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5}
+nav .in{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px;padding-block:8px calc(8px + env(safe-area-inset-bottom))}
+nav button{border-radius:12px;font-size:15px;min-height:50px;color:var(--sub)}nav button[aria-current=page]{color:var(--ink);font-weight:700}
+.go{background:var(--ink)!important;color:var(--bg)!important;font-weight:700;font-size:17px!important;border-radius:12px;min-height:52px}
+.go:disabled{opacity:.55}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+#msg{background:var(--soft);padding-block:12px;font-size:15px}
+#form .bar1{position:sticky;top:0;padding-top:env(safe-area-inset-top);background:var(--bg);border-bottom:1px solid var(--line);z-index:4}
+#form .bar1 .in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:54px}
+#form .bar1 button:first-child{justify-self:start;padding-right:16px}#form .bar1 button:last-child{justify-self:end;padding-left:16px;font-weight:700;color:var(--board)}
+.post{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;margin-block:16px 6px}
+.pic{position:relative;display:grid;place-items:center;height:104px;border-radius:12px;background:var(--soft);color:var(--sub);font-size:15px;overflow:hidden;cursor:pointer;text-align:center}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.pic:focus-within{outline:3px solid var(--board)}
+textarea,.f input{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:11px 12px;min-height:48px;font-size:16px}
+textarea{height:104px;resize:none;display:block}
+.link{font-size:14px;color:var(--sub);text-decoration:underline}
+.f{margin-block:18px}.f>b,.f label>span{display:block;font-size:15px;margin-bottom:6px;font-weight:600}
+.f .q{font-weight:400;color:var(--sub);font-size:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.big button{border-radius:12px;min-height:60px;font-size:17px;font-weight:700;box-shadow:inset 0 0 0 2px var(--line)}
+.big button[aria-pressed=true]{color:var(--on);box-shadow:none}
+.big #nSki[aria-pressed=true]{background:var(--ski)}.big #nBoard[aria-pressed=true]{background:var(--board)}
+.yenin{position:relative;display:block}.yenin input{text-align:right;padding-right:34px}.yenin::after{content:"円";position:absolute;right:12px;top:12px;color:var(--sub)}
+.err{color:var(--warn);font-weight:600;margin:10px 0}
+#form .go{width:100%;margin-top:6px}#del{width:100%;color:var(--warn);margin-top:10px}
+#form{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+.hik{border-top:1px solid var(--line);padding-block:22px 30px}.hik p{margin:8px 0 14px;font-size:15px;color:var(--sub)}
+.hik .go{width:100%}.hik label{position:relative;display:grid;place-items:center;min-height:48px;margin-top:8px;font-size:15px;color:var(--sub);text-decoration:underline;cursor:pointer}
+.hik label:focus-within{outline:3px solid var(--board)}.hik input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#ren input{position:static;opacity:1;height:auto;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:11px 12px;min-height:48px;font-size:16px;cursor:text;margin-bottom:10px}#ren .link{width:100%;margin-top:8px;font-size:15px}
+#han{font-size:13px;color:var(--sub);margin:0 0 10px}
+#guide{padding-block:calc(env(safe-area-inset-top) + 40px) 40px}#guide img{display:block;width:96px;height:96px;border-radius:22px}#guide h1{font-size:26px;line-height:1.35;margin:18px 0 6px}
+#guide ol{margin:26px 0;padding:0;list-style:none;display:grid;gap:18px}#guide li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:center;font-size:17px}
+#guide li i{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--soft)}#guide svg{width:26px;height:26px;fill:none;stroke:var(--board);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#guide .s{color:var(--sub);font-size:15px;margin:0}
+@media(max-width:374px){#days{font-size:68px}.three{gap:10px 16px}.three b{font-size:25px}}
+@media(prefers-reduced-motion:reduce){article.hit{animation:none;background:var(--soft)}}
+</style>
+</head><body>
+
+<div id="guide" class="in" hidden>
+  <img src="yama-180.png" alt="">
+  <h1>ホーム画面に置くと使えます</h1>
+  <p class="s">記録はこの iPhone の、ホーム画面のアイコンの中に残ります。</p>
+  <ol>
+    <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg></i><span>Safari の共有ボタンを押す（見えないときは「…」の中）</span></li>
+    <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></i><span>「ホーム画面に追加」を選んで、「追加」を押す</span></li>
+    <li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 10 6l4 7 2-3 5 9z"/></svg></i><span>ホーム画面にできた「滑った日」を開く</span></li>
+  </ol>
+</div>
+
+<div id="home" hidden>
+<header>
+  <svg id="yama" viewBox="-260 0 1200 310" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sora" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="var(--s1)"/><stop offset=".85" stop-color="var(--s2)"/></linearGradient></defs><path d="M-260 0H940V311H-260Z" fill="url(#sora)"/><path transform="translate(300 92) scale(1.05)" d="M10 24a10 10 0 0 1 1-20 14 14 0 0 1 26-3 11 11 0 0 1 15 9 7.2 7.2 0 0 1-1 14Z" fill="var(--kumo)"/><path transform="translate(545 84) scale(0.95)" d="M10 24a10 10 0 0 1 1-20 14 14 0 0 1 26-3 11 11 0 0 1 15 9 7.2 7.2 0 0 1-1 14Z" fill="var(--kumo)"/><path transform="translate(-90 70) scale(1.3)" d="M10 24a10 10 0 0 1 1-20 14 14 0 0 1 26-3 11 11 0 0 1 15 9 7.2 7.2 0 0 1-1 14Z" fill="var(--kumo)"/><path transform="translate(760 60) scale(1.3)" d="M10 24a10 10 0 0 1 1-20 14 14 0 0 1 26-3 11 11 0 0 1 15 9 7.2 7.2 0 0 1-1 14Z" fill="var(--kumo)"/><g stroke-width="8.1" stroke-linejoin="round"><path d="M-60 150 -190 262 75 262Z" fill="var(--m2)" stroke="var(--m2)"/><path d="M-60 150 -106.8 190.3 -90.6 181.9 -75.3 199.8 -62 185.3 -46.7 204.3 -31.4 184.2 -11.4 193.7Z" fill="var(--cap)" stroke="var(--cap)"/></g><path d="M-60 145.9A4 4 0 0 1 -57.4 146.9L77.6 258.9L75 262 -50.5 262 -39 232.9 -57.1 208.2 -47.6 183.6 -60 150Z" fill="var(--kage)"/><g stroke-width="8.1" stroke-linejoin="round"><path d="M790 128 640 262 945 262Z" fill="var(--m2)" stroke="var(--m2)"/><path d="M790 128 736 176.2 754.7 166.2 772.2 187.6 787.6 170.2 805.2 193 822.7 168.9 845.8 180.3Z" fill="var(--cap)" stroke="var(--cap)"/></g><path d="M790 124A4 4 0 0 1 792.6 124.9L947.6 258.9L945 262 801 262 814.2 227.2 793.3 197.7 804.3 168.2 790 128Z" fill="var(--kage)"/><g stroke-width="9" stroke-linejoin="round"><path d="M548 132 430 258 668 258Z" fill="var(--m2)" stroke="var(--m2)"/><path d="M548 132 505.5 177.4 520.1 167.9 533.8 188.1 545.8 171.7 559.5 193.1 573.2 170.4 591.2 181.1Z" fill="var(--cap)" stroke="var(--cap)"/></g><path d="M548 127.5A4.5 4.5 0 0 1 551.3 128.9L671.3 254.9L668 258 556.6 258 566.8 225.2 550.6 197.5 559.1 169.8 548 132Z" fill="var(--kage)"/><g stroke-width="7.2" stroke-linejoin="round"><path d="M298 176 205 262 395 262Z" fill="var(--m2)" stroke="var(--m2)"/><path d="M298 176 262.7 208.7 274.9 202.2 286.5 216 296.6 204.8 308.1 219.4 319.7 204 334.9 211.3Z" fill="var(--cap)" stroke="var(--cap)"/></g><path d="M298 172.4A3.6 3.6 0 0 1 300.4 173.3L397.4 259.3L395 262 305.2 262 313.9 239.6 300.2 220.7 307.4 201.8 298 176Z" fill="var(--kage)"/><g stroke-width="10.3" stroke-linejoin="round"><path d="M424 84 262 262 592 262Z" fill="var(--m1)" stroke="var(--m1)"/><path d="M424 84 364.1 149.9 384.8 136.5 404.4 165 421.4 141.9 441 172.1 460.5 140.1 486.2 155.2Z" fill="var(--cap)" stroke="var(--cap)"/></g><path d="M424 78.8A5.2 5.2 0 0 1 427.8 80.4L595.8 258.4L592 262 436.2 262 450.9 215.7 427.7 176.6 439.9 137.4 424 84Z" fill="var(--kage)"/><path d="M-260 236C-120 214 20 214 150 226S330 246 450 230 700 206 940 232V311H-260Z" fill="var(--h1)"/><g stroke-linejoin="round"><path d="M112 228V236" stroke="var(--miki)" stroke-width="4"/><path d="M112 219.2L99.6 230.4H124.4Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.8"/><path d="M112 208.8L102 221.6H122Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.8"/><path d="M112 196L104.8 212H119.2Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.8"/><path d="M112 196 108.6 203.6 112 202 115.4 203.6Z" fill="var(--cap)" stroke="var(--cap)" stroke-width="2.8"/></g><g stroke-linejoin="round"><path d="M137 229.2V240" stroke="var(--miki)" stroke-width="5.4"/><path d="M137 217.3L120.3 232.4H153.7Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="3.8"/><path d="M137 203.3L123.5 220.6H150.5Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="3.8"/><path d="M137 186L127.3 207.6H146.7Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="3.8"/><path d="M137 186 132.4 196.3 137 194.1 141.6 196.3Z" fill="var(--cap)" stroke="var(--cap)" stroke-width="3.8"/></g><g stroke-linejoin="round"><path d="M166 230.4V238" stroke="var(--miki)" stroke-width="3.8"/><path d="M166 222L154.2 232.7H177.8Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.7"/><path d="M166 212.2L156.5 224.3H175.5Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.7"/><path d="M166 200L159.2 215.2H172.8Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.7"/><path d="M166 200 162.8 207.2 166 205.7 169.2 207.2Z" fill="var(--cap)" stroke="var(--cap)" stroke-width="2.7"/></g><g stroke-linejoin="round"><path d="M512 227.6V236" stroke="var(--miki)" stroke-width="4.2"/><path d="M512 218.4L499 230.1H525Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.9"/><path d="M512 207.4L501.5 220.9H522.5Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.9"/><path d="M512 194L504.4 210.8H519.6Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.9"/><path d="M512 194 508.4 202 512 200.3 515.6 202Z" fill="var(--cap)" stroke="var(--cap)" stroke-width="2.9"/></g><g stroke-linejoin="round"><path d="M538 228.8V240" stroke="var(--miki)" stroke-width="5.6"/><path d="M538 216.5L520.6 232.2H555.4Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="3.9"/><path d="M538 201.9L524 219.8H552Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="3.9"/><path d="M538 184L527.9 206.4H548.1Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="3.9"/><path d="M538 184 533.2 194.6 538 192.4 542.8 194.6Z" fill="var(--cap)" stroke="var(--cap)" stroke-width="3.9"/></g><g stroke-linejoin="round"><path d="M568 228V236" stroke="var(--miki)" stroke-width="4"/><path d="M568 219.2L555.6 230.4H580.4Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.8"/><path d="M568 208.8L558 221.6H578Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.8"/><path d="M568 196L560.8 212H575.2Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.8"/><path d="M568 196 564.6 203.6 568 202 571.4 203.6Z" fill="var(--cap)" stroke="var(--cap)" stroke-width="2.8"/></g><g stroke-linejoin="round"><path d="M-120 224V234" stroke="var(--miki)" stroke-width="5"/><path d="M-120 213L-135.5 227H-104.5Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="3.5"/><path d="M-120 200L-132.5 216H-107.5Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="3.5"/><path d="M-120 184L-129 204H-111Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="3.5"/><path d="M-120 184 -124.2 193.5 -120 191.5 -115.8 193.5Z" fill="var(--cap)" stroke="var(--cap)" stroke-width="3.5"/></g><g stroke-linejoin="round"><path d="M-88 228.4V236" stroke="var(--miki)" stroke-width="3.8"/><path d="M-88 220L-99.8 230.7H-76.2Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.7"/><path d="M-88 210.2L-97.5 222.3H-78.5Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.7"/><path d="M-88 198L-94.8 213.2H-81.2Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.7"/><path d="M-88 198 -91.2 205.2 -88 203.7 -84.8 205.2Z" fill="var(--cap)" stroke="var(--cap)" stroke-width="2.7"/></g><g stroke-linejoin="round"><path d="M30 224.8V232" stroke="var(--miki)" stroke-width="3.6"/><path d="M30 216.9L18.8 227H41.2Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.5"/><path d="M30 207.5L21 219H39Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.5"/><path d="M30 196L23.5 210.4H36.5Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.5"/><path d="M30 196 26.9 202.8 30 201.4 33.1 202.8Z" fill="var(--cap)" stroke="var(--cap)" stroke-width="2.5"/></g><g stroke-linejoin="round"><path d="M660 223.2V232" stroke="var(--miki)" stroke-width="4.4"/><path d="M660 213.5L646.4 225.8H673.6Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="3.1"/><path d="M660 202.1L649 216.2H671Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="3.1"/><path d="M660 188L652.1 205.6H667.9Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="3.1"/><path d="M660 188 656.3 196.4 660 194.6 663.7 196.4Z" fill="var(--cap)" stroke="var(--cap)" stroke-width="3.1"/></g><g stroke-linejoin="round"><path d="M850 224.8V236" stroke="var(--miki)" stroke-width="5.6"/><path d="M850 212.5L832.6 228.2H867.4Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="3.9"/><path d="M850 197.9L836 215.8H864Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="3.9"/><path d="M850 180L839.9 202.4H860.1Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="3.9"/><path d="M850 180 845.2 190.6 850 188.4 854.8 190.6Z" fill="var(--cap)" stroke="var(--cap)" stroke-width="3.9"/></g><g stroke-linejoin="round"><path d="M880 230V238" stroke="var(--miki)" stroke-width="4"/><path d="M880 221.2L867.6 232.4H892.4Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.8"/><path d="M880 210.8L870 223.6H890Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.8"/><path d="M880 198L872.8 214H887.2Z" fill="var(--ki)" stroke="var(--ki)" stroke-width="2.8"/><path d="M880 198 876.6 205.6 880 204 883.4 205.6Z" fill="var(--cap)" stroke="var(--cap)" stroke-width="2.8"/></g><path d="M-260 262C-100 246 60 246 200 258S420 282 540 268 780 246 940 262V312H-260Z" fill="var(--h2)"/><g fill="var(--cap)" opacity=".9"><circle cx="240" cy="22" r="2.4"/><circle cx="262" cy="62" r="3"/><circle cx="340" cy="30" r="2.4"/><circle cx="392" cy="56" r="2.2"/><circle cx="286" cy="150" r="2.4"/><circle cx="332" cy="152" r="2"/><circle cx="482" cy="104" r="2.2"/><circle cx="500" cy="132" r="2"/><circle cx="470" cy="20" r="2.6"/><circle cx="618" cy="122" r="2.4"/><circle cx="640" cy="70" r="2.6"/><circle cx="60" cy="120" r="3"/><circle cx="-30" cy="40" r="2.6"/><circle cx="-140" cy="110" r="2.4"/><circle cx="700" cy="40" r="3"/><circle cx="720" cy="140" r="2"/><circle cx="860" cy="100" r="2.6"/></g></svg>
+  <div class="in"><div class="top"><h1>滑った日</h1><select id="season" aria-label="シーズン"></select></div>
+  <p id="days" class="num" aria-live="polite">–</p></div>
+</header>
+<div id="msg" role="status" hidden><div class="in"></div></div>
+<main class="in">
+  <section class="three">
+    <div><span>スキー</span><b class="num ski" id="cSki">–</b></div>
+    <div><span>スノーボード</span><b class="num board" id="cBoard">–</b></div>
+    <div><span>使った費用</span><b class="num" id="cYen">–</b></div>
+  </section>
+  <div id="vList">
+    <section class="cal"><div class="mon"><button id="prev" aria-label="前の月">‹</button><h2 id="mon"></h2><button id="next" aria-label="次の月">›</button></div><div class="grid" id="grid"></div></section>
+    <div class="seg" id="filter"></div>
+    <div id="feed"></div>
+  </div>
+  <div id="vSum" hidden><div id="sum"></div>
+    <section class="hik" id="ren"><h2>連携</h2><p id="rTxt"></p><input id="rKey" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="つなぐ合言葉を貼る" aria-label="つなぐ合言葉"><button id="rGo" class="go">つなぐ</button><button id="rOff" class="link">連携をやめる</button><p id="rMsg" role="status" hidden></p></section>
+    <section class="hik"><h2>控え</h2><p id="hTxt"></p><button id="hik" class="go">控えを保存する</button><label>控えから戻す<input type="file" id="back" accept=".json,.txt,application/json,text/plain" aria-label="控えから戻す"></label><p id="hMsg" role="status" hidden></p></section>
+    <p id="han">画面の版 12/27 6671</p>
+  </div>
+</main>
+<nav><div class="in"><button id="tList" aria-current="page">一覧</button><button id="add" class="go">記録する</button><button id="tSum">まとめ</button></div></nav>
+</div>
+
+<form id="form" hidden novalidate>
+  <div class="bar1"><div class="in"><button type="button" id="cancel">やめる</button><h2 id="fTitle">新しい記録</h2><button type="submit" id="save1">記録する</button></div></div>
+  <div class="in">
+    <div class="seg" id="kinds" style="margin-top:14px"><button type="button" id="kDay">滑った日</button><button type="button" id="kGear">用品・シーズン券</button></div>
+    <div class="post" id="post"><label class="pic" id="picBox"><span>写真を<br>選ぶ</span><img id="pimg" alt="選んだ写真" hidden><input type="file" id="file" accept="image/*" aria-label="写真を選ぶ"></label><textarea id="memo" placeholder="ひとこと" aria-label="ひとこと" maxlength="2000"></textarea></div>
+    <button type="button" class="link" id="noPic" hidden>写真を外す</button>
+    <div class="f"><b>どちらで滑った<span class="q" id="qNori">（両方なら両方押す）</span></b><div class="two big"><button type="button" id="nSki">スキー</button><button type="button" id="nBoard">スノーボード</button></div></div>
+    <div class="f day"><label><span>場所</span><input id="place" autocomplete="off" placeholder="スキー場の名前（次からボタンで選べます）"></label><div class="seg" id="places" style="margin-top:8px"></div></div>
+    <div class="f gear"><label><span>買った物</span><input id="name" autocomplete="off" placeholder="板、ブーツ、シーズン券など"></label></div>
+    <div class="f"><label><span>日付</span><input type="date" id="date"></label></div>
+    <div class="f day"><b>費用<span class="q">（かかった分だけ）</span></b><div class="two">
+      <label><span class="q">リフト券</span><span class="yenin"><input id="lift" inputmode="numeric" autocomplete="off"></span></label>
+      <label><span class="q">交通費</span><span class="yenin"><input id="kou" inputmode="numeric" autocomplete="off"></span></label>
+      <label><span class="q">食事</span><span class="yenin"><input id="shoku" inputmode="numeric" autocomplete="off"></span></label>
+      <label><span class="q">その他</span><span class="yenin"><input id="hoka" inputmode="numeric" autocomplete="off"></span></label></div></div>
+    <div class="f gear"><label><span>金額</span><span class="yenin"><input id="gaku" inputmode="numeric" autocomplete="off"></span></label></div>
+    <p class="err" id="err" role="alert" hidden></p>
+    <button type="submit" class="go" id="save2">記録する</button>
+    <button type="button" id="del" hidden>この記録を消す</button>
+  </div>
+</form>
+
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const p2=n=>String(n).padStart(2,'0'), iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()), today=()=>iso(new Date());
+const seasonOf=s=>{const y=+s.slice(0,4);return +s.slice(5,7)>=10?y:y-1}, sName=y=>y+'-'+p2((y+1)%100);
+const yen=n=>n.toLocaleString('ja-JP'), W='日月火水木金土';
+const COST=[['lift','リフト券'],['kou','交通費'],['shoku','食事'],['hoka','その他']], TEXT=['memo','place','name','date','lift','kou','shoku','hoka','gaku'];
+const KEY='suberi_draft', HKEY='suberi_hikae', RKEY='suberi_renkei';
+
+// 記録の置き場。この iPhone の中だけ（IndexedDB）。log＝記録、pic＝写真。写真は log の photo の名前で探す
+let conn=null;
+const openDb=()=>conn??=new Promise((ok,ng)=>{const r=indexedDB.open('suberi_v1',1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore('log',{keyPath:'id'});r.result.createObjectStore('pic',{keyPath:'id'})};
+  r.onsuccess=()=>{const d=r.result;d.onclose=()=>{conn=null};d.onversionchange=()=>{d.close();conn=null};ok(d)};r.onerror=()=>ng(r.error)});
+// アプリを裏に回している間に置き場との線が切れることがあるので、1回だけつなぎ直す
+const tx=async(mode,fn)=>{for(let i=0;;i++){try{const d=await openDb();return await new Promise((ok,ng)=>{const t=d.transaction(['log','pic'],mode),q=fn(t.objectStore('log'),t.objectStore('pic'));t.oncomplete=()=>ok(q?.result);t.onabort=()=>ng(t.error||Error('idb'))})}catch(e){conn=null;if(i||e?.name==='QuotaExceededError')throw e}}};
+const urls=new Map();
+const urlOf=async id=>{if(!urls.has(id)){const p=await tx('readonly',(l,s)=>s.get(id));if(!p)return '';if(!urls.has(id))urls.set(id,URL.createObjectURL(new Blob([p.buf],{type:'image/jpeg'})))}return urls.get(id)};
+const drop=id=>{if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}};
+const look=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;look.unobserve(e.target);const u=await urlOf(e.target.dataset.ph).catch(()=>'');if(u)e.target.src=u}),{rootMargin:'600px'});
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+let rows=[], dead=new Map(), loaded=false, season=seasonOf(today()), cal=null, filter='all', view='list', draft=null, pic=null, picUrl='', busy=false, sure=false;
+
+const isDay=r=>r.kind!=='gear', has=(r,k)=>r.nori===k||r.nori==='both', sum=r=>isDay(r)?COST.reduce((a,[k])=>a+(+r[k]||0),0):+r.gaku||0;
+const wrote=r=>isDay(r)?COST.some(([k])=>r[k]!=null):r.gaku!=null, uniq=l=>new Set(l.map(r=>r.date)).size;
+const inSeason=()=>rows.filter(r=>seasonOf(r.date)===season);
+
+const draw=()=>{
+  const all=inSeason(), days=all.filter(isDay), ss=[...new Set([seasonOf(today()),season,...rows.map(r=>seasonOf(r.date))])].sort((a,b)=>b-a);
+  $('season').innerHTML=ss.map(y=>`<option value="${y}"${y===season?' selected':''}>${sName(y)}</option>`).join('');
+  if(loaded){
+    $('days').innerHTML=uniq(days)+'<small>日</small>';
+    $('cSki').innerHTML=uniq(days.filter(r=>has(r,'ski')))+'<small>日</small>';
+    $('cBoard').innerHTML=uniq(days.filter(r=>has(r,'board')))+'<small>日</small>';
+    $('cYen').innerHTML=yen(all.reduce((a,r)=>a+sum(r),0))+'<small>円</small>';
+  }
+  drawCal(); drawFeed(all); drawSum(all,days);
+};
+
+const drawCal=()=>{
+  const now=today(), last=inSeason().map(r=>r.date).sort().pop();
+  if(!cal){const b=season===seasonOf(now)?now:last||season+1+'-01-01';cal=[+b.slice(0,4),+b.slice(5,7)]}
+  const [y,m]=cal, by={}, n=new Date(y,m,0).getDate(), lead=new Date(y,m-1,1).getDay();
+  rows.filter(isDay).forEach(r=>{const o=by[r.date]??={};if(has(r,'ski'))o.s=1;if(has(r,'board'))o.b=1});
+  $('mon').textContent=y+'年'+m+'月'; $('prev').disabled=m===10; $('next').disabled=m===9;
+  let h=[...W].map(w=>`<i>${w}</i>`).join('')+'<i></i>'.repeat(lead);
+  for(let d=1;d<=n;d++){const s=y+'-'+p2(m)+'-'+p2(d),o=by[s],c=o?(o.s&&o.b?'w':o.s?'s':'b'):'';
+    h+=`<button class="num ${c}${s===now?' t':''}" data-day="${s}"${s>now&&!o?' disabled':''} aria-label="${m}月${d}日${o?(o.s?' スキー':'')+(o.b?' スノーボード':''):''}">${d}</button>`}
+  $('grid').innerHTML=h;
+};
+
+const tags=r=>(isDay(r)?'':'<span class="tag g">用品</span>')+(has(r,'ski')?'<span class="tag s">スキー</span>':'')+(has(r,'board')?'<span class="tag b">スノーボード</span>':'');
+const drawFeed=all=>{
+  $('filter').innerHTML=[['all','すべて'],['ski','スキー'],['board','スノーボード'],['gear','用品']].map(([k,t])=>`<button data-f="${k}" aria-pressed="${filter===k}">${t}</button>`).join('');
+  const l=all.filter(r=>filter==='all'||(filter==='gear'?!isDay(r):isDay(r)&&has(r,filter))).sort((a,b)=>a.date===b.date?(b.at||0)-(a.at||0):a.date<b.date?1:-1);
+  $('feed').innerHTML=l.map(r=>{const [y,m,d]=r.date.split('-').map(Number), parts=isDay(r)?COST.filter(([k])=>r[k]!=null).map(([k,t])=>t+' '+yen(+r[k]||0)):[];
+    return `<article id="r-${esc(r.id)}" data-date="${esc(r.date)}"><div class="ph"><strong>${esc(isDay(r)?r.place:r.name)}</strong><button data-edit="${esc(r.id)}">直す</button></div><div class="d ph-d">${tags(r)}<span style="color:var(--sub);font-size:15px">${m}月${d}日（${W[new Date(y,m-1,d).getDay()]}）</span></div>${r.photo?`<img data-ph="${esc(r.photo)}"${r.size?` style="aspect-ratio:${+r.size[0]||1}/${+r.size[1]||1}"`:''} alt="${esc(r.place||r.name)}の写真">`:''}${r.memo?`<p>${esc(r.memo)}</p>`:''}<p class="yen">${wrote(r)?`<b class="num">${yen(sum(r))}円</b>${parts.length>1||parts[0]?parts.join('、'):''}`:'費用は未記入'}</p></article>`}).join('')
+    ||(loaded?`<p class="none">${filter==='all'?'まだ記録がありません。下の「記録する」か、カレンダーの日付を押すと入れられます。':'この種類の記録はありません。'}</p>`:'');
+  look.disconnect();document.querySelectorAll('#feed img').forEach(i=>look.observe(i));
+};
+
+const drawSum=(all,days)=>{
+  const pl={}; days.forEach(r=>{const o=pl[r.place]??={d:new Set(),s:new Set(),b:new Set()};o.d.add(r.date);if(has(r,'ski'))o.s.add(r.date);if(has(r,'board'))o.b.add(r.date)});
+  const ps=Object.entries(pl).sort((a,b)=>b[1].d.size-a[1].d.size), mx=Math.max(1,...ps.map(([,o])=>o.s.size+o.b.size));
+  const cs=[...COST.map(([k,t])=>[t,days.reduce((a,r)=>a+(+r[k]||0),0)]),['用品・シーズン券',all.filter(r=>!isDay(r)).reduce((a,r)=>a+sum(r),0)]], cm=Math.max(1,...cs.map(c=>c[1]));
+  const w=days.filter(wrote), non=uniq(days)-uniq(w), ys=[...new Set(rows.map(r=>seasonOf(r.date)))].sort((a,b)=>b-a);
+  const row=(t,v,b)=>`<li><div class="l"><span>${t}</span><b class="num">${v}</b></div>${b?`<div class="bar">${b}</div>`:''}</li>`;
+  $('sum').innerHTML='<div style="height:20px"></div><h2>場所ごとの日数</h2>'+(ps.length?'<ul class="rows">'+ps.map(([n,o])=>row(esc(n),o.d.size+'日',`<i class="s" style="width:${o.s.size/mx*100}%"></i><i class="b" style="width:${o.b.size/mx*100}%"></i>`)).join('')+'</ul>':'<p class="none">まだ記録がありません。</p>')+
+    '<h2>費用の内訳</h2><ul class="rows">'+cs.map(([t,v])=>row(t,yen(v)+'円',`<i style="width:${v/cm*100}%"></i>`)).join('')+'</ul>'+
+    (w.length?`<p class="note">用品を除くと、1日あたり ${yen(Math.round(w.reduce((a,r)=>a+sum(r),0)/uniq(w)))}円${non>0?`（費用が未記入の ${non}日は入れていません）`:''}</p>`:'')+
+    (ys.length>1?'<h2>シーズンごと</h2><ul class="rows">'+ys.map(y=>{const l=rows.filter(r=>seasonOf(r.date)===y);return row(sName(y),uniq(l.filter(isDay))+'日　'+yen(l.reduce((a,r)=>a+sum(r),0))+'円')}).join('')+'</ul>':'');
+};
+
+const setView=v=>{view=v;$('vList').hidden=v!=='list';$('vSum').hidden=v!=='sum';$('tList').toggleAttribute('aria-current',v==='list');$('tSum').toggleAttribute('aria-current',v==='sum');
+  for(const [i,k] of [['tList','list'],['tSum','sum']])if(v===k)$(i).setAttribute('aria-current','page')};
+
+// 入れる画面
+const keep=()=>{try{draft?localStorage.setItem(KEY,JSON.stringify(draft)):localStorage.removeItem(KEY)}catch{}};
+const fail=t=>{$('err').textContent=t||'';$('err').hidden=!t;if(t)$('err').scrollIntoView({block:'center'})};
+const showPic=async()=>{const me=draft,u=picUrl||(me?.photo?await urlOf(me.photo).catch(()=>''):'');if(draft!==me)return;$('pimg').hidden=!u;if(u)$('pimg').src=u;else $('pimg').removeAttribute('src');$('noPic').hidden=!u};
+const usePic=b=>{pic=b;picUrl=URL.createObjectURL(new Blob([b.buf],{type:'image/jpeg'}))};
+const clearPic=()=>{if(picUrl)URL.revokeObjectURL(picUrl);pic=null;picUrl='';$('file').value=''};
+const paint=()=>{
+  const g=draft.kind==='gear';
+  document.querySelectorAll('#form .day').forEach(e=>e.hidden=g);document.querySelectorAll('#form .gear').forEach(e=>e.hidden=!g);
+  $('kDay').setAttribute('aria-pressed',!g);$('kGear').setAttribute('aria-pressed',g);
+  $('nSki').setAttribute('aria-pressed',!!draft.ski);$('nBoard').setAttribute('aria-pressed',!!draft.board);
+  $('qNori').textContent=g?'（どちらの物か。無ければ押さない）':'（両方なら両方押す）';
+  const cnt={};rows.filter(isDay).forEach(r=>cnt[r.place]=(cnt[r.place]||0)+1);
+  const names=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,8);
+  $('places').innerHTML=names.map(n=>`<button type="button" data-p="${esc(n)}" aria-pressed="${draft.place===n}">${esc(n)}</button>`).join('');
+};
+const open=(d)=>{
+  draft=d;sure=false;clearPic();fail('');
+  TEXT.forEach(k=>$(k).value=draft[k]??'');$('date').max=today();
+  $('fTitle').textContent=draft.edit?'記録を直す':'新しい記録';$('save1').textContent=$('save2').textContent=draft.edit?'保存する':'記録する';
+  $('kinds').hidden=!!draft.edit;$('del').hidden=!draft.edit;$('del').textContent='この記録を消す';
+  showPic();paint();$('home').hidden=true;$('form').hidden=false;scrollTo(0,0);keep();
+};
+const close=()=>{if(draft?.pic)tx('readwrite',(l,p)=>p.delete('draft')).catch(()=>{});draft=null;clearPic();keep();$('form').hidden=true;$('home').hidden=false};
+const fresh=date=>({id:newId(),kind:'day',date:date||today(),touched:!!date});
+const num=s=>{const t=String(s??'').normalize('NFKC').replace(/[,、円¥\\\s]/g,'');return t===''?null:/^\d+$/.test(t)?+t:NaN};
+const shrink=async f=>{const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();const s=Math.min(1,1400/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);const b=await new Promise((r,j)=>c.toBlob(b=>b?r(b):j(Error('blob')),'image/jpeg',.82));return {buf:await b.arrayBuffer(),size:[c.width,c.height]}}finally{URL.revokeObjectURL(u)}};
+const jump=id=>{const e=$('r-'+id);if(e){e.scrollIntoView({block:'start'});e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}};
+const lock=b=>{busy=b;for(const i of ['save1','save2','del','cancel'])$(i).disabled=b;$('save2').textContent=b?'保存しています':draft?.edit?'保存する':'記録する'};
+
+const save=async()=>{
+  if(busy||!draft)return;
+  const g=draft.kind==='gear', d={kind:draft.kind,date:draft.edit||draft.touched?draft.date:today(),nori:draft.ski&&draft.board?'both':draft.ski?'ski':draft.board?'board':null,memo:(draft.memo||'').trim(),at:draft.at||Date.now()};
+  if(!g&&!d.nori)return fail('スキーかスノーボードかを選んでください。');
+  if(g)d.name=(draft.name||'').trim();else d.place=(draft.place||'').normalize('NFKC').trim();
+  if(!(g?d.name:d.place))return fail(g?'買った物を入れてください。':'場所を入れてください。');
+  if(!/^\d{4}-\d\d-\d\d$/.test(d.date||''))return fail('日付を入れてください。');
+  if(d.date>today())return fail('先の日付になっています。');
+  for(const k of g?['gaku']:COST.map(c=>c[0])){d[k]=num(draft[k]);if(Number.isNaN(d[k]))return fail('金額は数字だけで入れてください。')}
+  fail('');lock(true);
+  try{
+    const id=draft.id, old=draft.old, ph=pic?newId():draft.photo||null;
+    d.id=id;d.photo=ph;d.size=pic?pic.size:ph?draft.size||null:null;d.mod=Date.now();
+    await tx('readwrite',(l,p)=>{if(pic)p.put({id:ph,buf:pic.buf});l.put(d);if(old&&old!==ph)p.delete(old);p.delete('draft')});
+    if(old&&old!==ph)drop(old);
+    lock(false);close();changed();navigator.storage?.persist?.().catch(()=>{});
+    rows=[...rows.filter(r=>r.id!==id),d];season=seasonOf(d.date);cal=[+d.date.slice(0,4),+d.date.slice(5,7)];filter='all';setView('list');draw();jump(id);sync();
+  }catch(e){lock(false);fail(e?.name==='QuotaExceededError'?'iPhone の空きが足りません。写真を外すか、空きを増やしてください。':'保存できませんでした。入れた内容は残っているので、もう一度押してください。')}
+};
+const erase=async()=>{
+  if(busy)return;if(!sure){sure=true;$('del').textContent='もう一度押すと消えます（元に戻せません）';return}
+  lock(true);
+  try{const id=draft.id,ph=draft.old;await tx('readwrite',(l,p)=>{rk?l.put({id,del:true,mod:Date.now()}):l.delete(id);if(ph)p.delete(ph)});if(ph)drop(ph);lock(false);close();changed();rows=rows.filter(r=>r.id!==id);draw();scrollTo(0,0);sync()}
+  catch{lock(false);fail('消せませんでした。もう一度押してください。')}
+};
+
+$('form').addEventListener('submit',e=>{e.preventDefault();save()});
+$('form').addEventListener('input',e=>{if(!draft||!TEXT.includes(e.target.id))return;draft[e.target.id]=e.target.value;if(e.target.id==='date')draft.touched=true;if(e.target.id==='place')paint();keep()});
+$('form').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!draft)return;const p=b.dataset.p;
+  if(p!=null){draft.place=$('place').value=p}else if(b.id==='nSki')draft.ski=!draft.ski;else if(b.id==='nBoard')draft.board=!draft.board;else if(b.id==='kDay')draft.kind='day';else if(b.id==='kGear')draft.kind='gear';else return;
+  fail('');paint();keep()});
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;fail('');try{const b=await shrink(f);if(!draft)return;clearPic();usePic(b);draft.pic=b.size;keep();showPic();tx('readwrite',(l,p)=>p.put({id:'draft',buf:b.buf})).catch(()=>{})}catch{fail('この写真は読めませんでした。別の写真を選んでください。')}};
+$('noPic').onclick=()=>{clearPic();draft.photo=null;delete draft.pic;showPic();keep()};
+$('cancel').onclick=()=>{close()};$('del').onclick=erase;
+$('add').onclick=()=>open(fresh());
+$('tList').onclick=()=>{setView('list');scrollTo(0,0)};$('tSum').onclick=()=>{setView('sum');scrollTo(0,0)};
+$('season').onchange=e=>{season=+e.target.value;cal=null;draw()};
+const move=n=>{let [y,m]=cal;m+=n;if(m<1){m=12;y--}if(m>12){m=1;y++}cal=[y,m];drawCal()};
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('filter').onclick=e=>{const f=e.target.dataset.f;if(f){filter=f;drawFeed(inSeason())}};
+$('grid').onclick=e=>{const s=e.target.dataset.day;if(!s)return;const r=rows.filter(isDay).find(r=>r.date===s);if(!r)return open(fresh(s));filter='all';drawFeed(inSeason());jump(document.querySelector(`#feed [data-date="${s}"]`)?.id.slice(2))};
+$('feed').onclick=e=>{const id=e.target.dataset.edit,r=rows.find(r=>r.id===id);if(!r)return;const d={...r,edit:true,old:r.photo||null,ski:has(r,'ski'),board:has(r,'board')};delete d.nori;delete d.mod;open(d)};
+
+const say=t=>{$('msg').hidden=!t;$('msg').firstElementChild.textContent=t};
+
+// 連携。変わった記録だけを受け口（google/uketsuke.gs）へ送り、向こうにある全部を受け取って、1件ずつ新しい方を残す。写真は送らない
+let rk=null, syncing=false, again=false;
+try{rk=JSON.parse(localStorage.getItem(RKEY))}catch{}
+const keepRk=()=>{try{rk?localStorage.setItem(RKEY,JSON.stringify(rk)):localStorage.removeItem(RKEY)}catch{}};
+const rsay=t=>{$('rMsg').textContent=t;$('rMsg').hidden=!t};
+const drawRen=async()=>{
+  $('rKey').hidden=!!rk;$('rOff').hidden=!rk;$('rOff').textContent='連携をやめる';$('rGo').disabled=syncing;$('rGo').textContent=syncing?'送っています':rk?'いま送る':'つなぐ';
+  if(!rk){$('rTxt').textContent='つなぐと、記録が自動でジンの Google に送られ、J が日数や費用に答えたり、記録を足したりできます。写真は送りません。';return}
+  const n=await tx('readonly',l=>l.getAll()).then(l=>l.filter(r=>(r.mod||0)!==r.syn).length,()=>0), t=rk?.at?new Date(rk.at):null;
+  if(rk)$('rTxt').textContent=(t?`つながっています。最後に送ったのは ${t.getMonth()+1}月${t.getDate()}日 ${t.getHours()}:${p2(t.getMinutes())}。`:'まだ送れていません。')+(n?`送っていない記録が ${n}件あります。電波のある所で開くと、自動で送ります。`:'');
+};
+const strip=r=>{const {photo,size,syn,...x}=r;return {...x,mod:r.mod||0}};
+const send=async(c,up)=>{
+  const ac=new AbortController(), t=setTimeout(()=>ac.abort(),40000);
+  try{const j=await(await fetch('https://script.google.com/macros/s/'+c.id+'/exec',{method:'POST',body:JSON.stringify({key:c.key,up}),credentials:'omit',referrerPolicy:'no-referrer',signal:ac.signal})).json();if(!j?.ok||!Array.isArray(j.log))throw Error(j?.err||'bad');return j.log}finally{clearTimeout(t)}
+};
+const merge=async log=>{
+  let ch=false;const gone=new Set();
+  await tx('readwrite',(l,p)=>{const q=l.getAll();q.onsuccess=()=>{
+    const m=new Map(q.result.map(r=>[r.id,r])), kita=new Set();
+    for(const x of log){
+      const c=x?.del===true?(NAME.test(x.id)?{id:x.id,del:true,mod:+x.mod||0}:null):clean(x);if(!c)continue;kita.add(c.id);
+      const o=m.get(c.id), a=o?o.mod||0:-1;
+      if(a>c.mod||!o&&c.del)continue;
+      if(a===c.mod){if(o.syn!==a)l.put({...o,syn:a});continue}
+      if(c.del&&o.photo){p.delete(o.photo);gone.add(o.photo)}
+      l.put(c.del?{...c,syn:c.mod}:{...c,photo:o?.photo||null,size:o?.size||null,syn:c.mod});ch=true;
+    }
+    for(const o of m.values())if(o.syn!=null&&!kita.has(o.id)&&!o.del)l.put({...o,syn:null});   // 向こうから無くなっていたら、次に送り直す
+  }});
+  gone.forEach(drop);return ch;
+};
+const sync=async()=>{
+  if(!rk||!loaded)return;if(syncing){again=true;return}
+  syncing=true;const c=rk;await drawRen();
+  try{
+    const up=(await tx('readonly',l=>l.getAll())).filter(r=>(r.mod||0)!==r.syn).map(strip), ch=await merge(await send(c,up));
+    if(rk===c){rk.at=Date.now();delete rk.ng;keepRk()}rsay('');if(ch){file=null;await load()}
+  }catch(e){if(e.message==='key'&&rk===c){rk.ng=1;keepRk();rsay('つなぐ合言葉が合いません。「連携をやめる」を押して、入れ直してください。')}}
+  syncing=false;drawRen();drawHikae();if(again){again=false;sync()}
+};
+$('rGo').onclick=async()=>{
+  if(rk){rsay('');await sync();if(!rk?.ng&&!(Date.now()-rk?.at<60000))rsay('送れませんでした。電波の良い所で、もう一度押してください。');return}
+  if(syncing)return;
+  const m=/^suberi\.([\w-]{20,200})\.([\w-]{20,100})$/.exec($('rKey').value.replace(/\s/g,''));
+  if(!m)return rsay('つなぐ合言葉ではないようです。「suberi.」から最後まで、全部を写して貼ってください。');
+  const c={id:m[1],key:m[2]};syncing=true;rsay('');drawRen();
+  try{
+    const ch=await merge(await send(c,(await tx('readonly',l=>l.getAll())).map(strip)));
+    rk={...c,at:Date.now()};keepRk();$('rKey').value='';file=null;if(ch)await load();rsay('つながりました。これからは自動で送ります。');
+  }catch(e){rsay(e.message==='key'?'つなぐ合言葉が違います。':'つながりませんでした。電波の良い所で、もう一度押してください。')}
+  syncing=false;drawRen();drawHikae();
+};
+let sureOff=false;
+$('rOff').onclick=()=>{if(syncing)return;if(!sureOff){sureOff=true;$('rOff').textContent='もう一度押すと、連携をやめます（記録は残ります）';return}sureOff=false;rk=null;keepRk();rsay('');drawRen();drawHikae()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('online',()=>sync());
+
+// 控え。記録と写真を1つのファイルにして、共有の画面から好きな所へ保存する
+let file=null, making=false;
+const hinfo=()=>{try{return JSON.parse(localStorage.getItem(HKEY))||{}}catch{return {}}};
+const drawHikae=()=>{const h=hinfo(),n=h.new||0;
+  $('hTxt').textContent=(rk?'写真はこの iPhone の中だけにあります。写真も残したいときに保存してください。':'記録はこの iPhone の中だけにあります。機種変更や故障に備えて、ときどき保存してください。')+(h.at?`最後の控えは ${+h.at.slice(5,7)}月${+h.at.slice(8,10)}日${n?`、そのあと ${n}件変わっています。`:'です。'}`:'まだ1度も保存していません。');
+  say(rk?.ng?'連携が止まっています。「まとめ」でつなぐ合言葉を入れ直してください。':!rk&&n>=5?`控えに入っていない変更が ${n}件あります。「まとめ」の一番下で保存できます。`:'')};
+const changed=()=>{file=null;const h=hinfo();h.new=(h.new||0)+1;try{localStorage.setItem(HKEY,JSON.stringify(h))}catch{}drawHikae()};
+const hsay=t=>{$('hMsg').textContent=t;$('hMsg').hidden=!t};
+const b64=buf=>new Promise((ok,ng)=>{const r=new FileReader();r.onload=()=>ok(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>ng(r.error);r.readAsDataURL(new Blob([buf]))});
+const makeFile=async()=>{
+  const parts=['{"app":"suberi","v":1,"made":'+JSON.stringify(today())+',"log":'+JSON.stringify(rows)+',"pic":{'];let c='';
+  for(const r of rows){if(!r.photo)continue;const p=await tx('readonly',(l,s)=>s.get(r.photo));if(p){parts.push(c+JSON.stringify(r.photo)+':"'+await b64(p.buf)+'"');c=','}}
+  parts.push('}}');
+  const mk=(x,type)=>new File(parts,'滑った日の記録_'+today()+x,{type}), fs=[mk('.json','application/json'),mk('.txt','text/plain')];
+  return fs.find(f=>navigator.canShare?.({files:[f]}))||fs[0];
+};
+$('hik').onclick=async()=>{
+  if(making)return;if(!rows.length)return hsay('まだ記録がありません。');
+  making=true;hsay('');$('hik').textContent='用意しています';let label='控えを保存する';
+  try{
+    file??=await makeFile();
+    if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});
+    else{const a=document.createElement('a'),u=URL.createObjectURL(file);a.href=u;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+    try{localStorage.setItem(HKEY,JSON.stringify({at:today(),new:0}))}catch{}
+    drawHikae();hsay(rows.length+'件の控えを渡しました。');
+  }catch(e){if(e?.name==='NotAllowedError')label='もう一度押して、保存する所を選ぶ';else if(e?.name!=='AbortError'){file=null;hsay('控えを作れませんでした。もう一度押してください。')}}
+  making=false;$('hik').textContent=label;
+};
+const NAME=/^[\w-]{1,40}$/, str=(x,n)=>typeof x==='string'?x.slice(0,n):'', yenOk=x=>Number.isSafeInteger(x)&&x>=0?x:null;
+const clean=r=>{
+  if(!r||!NAME.test(r.id)||r.id==='draft'||!/^\d{4}-\d\d-\d\d$/.test(r.date))return null;
+  const g=r.kind==='gear', o={id:r.id,kind:g?'gear':'day',date:r.date,nori:['ski','board','both'].includes(r.nori)?r.nori:null,memo:str(r.memo,2000),at:+r.at||0,mod:+r.mod||0,photo:NAME.test(r.photo||'')&&r.photo!=='draft'?r.photo:null,size:Array.isArray(r.size)?[+r.size[0]||1,+r.size[1]||1]:null};
+  if(g){o.name=str(r.name,200);o.gaku=yenOk(r.gaku)}else{o.place=str(r.place,200);for(const [k] of COST)o[k]=yenOk(r[k])}
+  return (g?o.name:o.place&&o.nori)?o:null;
+};
+$('back').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||making)return;making=true;hsay('読んでいます');
+  try{
+    let j;try{j=JSON.parse(await f.text())}catch{}
+    if(j?.app!=='suberi'||!Array.isArray(j.log)){making=false;return hsay('このファイルは、滑った日の控えではありません。')}
+    let add=0,same=0,bad=0;const now=new Map(rows.map(r=>[r.id,r]));
+    for(const x of j.log){const r=clean(x);if(!r){bad++;continue}const m=now.get(r.id), sashi=m&&!m.photo&&r.photo&&(m.mod||0)===r.mod;if(m&&!sashi&&(m.mod||0)>=r.mod){same++;continue}if(sashi)r.syn=m.syn;if(dead.has(r.id))r.mod=Date.now();
+      const t=r.photo&&typeof j.pic?.[r.photo]==='string'?j.pic[r.photo]:null;let buf=null;try{if(t)buf=Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer}catch{}
+      if(!buf){r.photo=null;r.size=null}
+      await tx('readwrite',(l,p)=>{if(buf)p.put({id:r.photo,buf});if(m?.photo&&m.photo!==r.photo)p.delete(m.photo);l.put(r)});if(m?.photo)drop(m.photo);add++}
+    await load();if(add){changed();sync()}
+    hsay(`${add}件を戻しました。`+(same?`${same}件は、もう入っているのでそのままです。`:'')+(bad?`${bad}件は読めませんでした。`:''));
+  }catch(e){await load().catch(()=>{});hsay(e?.name==='QuotaExceededError'?'iPhone の空きが足りず、途中までしか戻せませんでした。':'途中で止まりました。もう一度選ぶと、続きから戻せます。')}
+  making=false;
+};
+
+const load=async()=>{const l=await tx('readonly',l=>l.getAll());rows=l.filter(r=>!r.del&&/^\d{4}-\d\d-\d\d$/.test(r.date||''));dead=new Map(l.filter(r=>r.del).map(r=>[r.id,r]));loaded=true;draw();if(draft)paint()};
+const start=async()=>{
+  const ua=navigator.userAgent, ios=/iPhone|iPod|iPad/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1;
+  navigator.serviceWorker?.register('sw.js').catch(()=>{});
+  // Safari のままだと、ホーム画面の方とは別の置き場になり、しばらく開かないと消える。入れる前に案内だけを出す
+  if(ios&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches){$('guide').hidden=false;return}
+  $('home').hidden=false;draw();drawHikae();drawRen();
+  try{await load()}catch{return say('記録を読めませんでした。アプリを閉じて、開き直してください。')}
+  let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch{}
+  if(d?.id){const b=d.pic&&await tx('readonly',(l,p)=>p.get('draft')).catch(()=>null);open(d);if(b){usePic({buf:b.buf,size:d.pic});showPic()}}
+  sync();
+};
+start();
+}
+</script>
+</body></html>
